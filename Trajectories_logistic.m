@@ -98,4 +98,4 @@ hold off
 %legend([p1,p2,p3],{'Random timestep Euler trajectories','Exact solution','Euler approximation'},'Interpreter','latex','Location','northeast','FontSize',17);
 legend([p1,p2],{'Random timestep Euler trajectories','Exact solution'},'Interpreter','latex','Location','northeast','FontSize',17);
 
-saveas(gcf, 'tobedeleted.pdf')
+saveas(gcf, 'Trajectories_logistic_ODE.pdf')
