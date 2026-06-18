@@ -15,7 +15,7 @@ Tn = numel(t_range);
 
 
 
-J = 100000; % number of Monte Carlo Samples 
+J = 100; % number of Monte Carlo Samples 
 
 T_cell = cell(1, J); %stores the random timesteps generated 
 U_cell = cell(1,J); %stores the approximated trajectories 
@@ -98,4 +98,4 @@ hold off
 %legend([p1,p2,p3],{'Random timestep Euler trajectories','Exact solution','Euler approximation'},'Interpreter','latex','Location','northeast','FontSize',17);
 legend([p1,p2],{'Random timestep Euler trajectories','Exact solution'},'Interpreter','latex','Location','northeast','FontSize',17);
 
-saveas(gcf, 'Trajectories_logistic_ODE.pdf')
+saveas(gcf, 'Trajectories_logistic_ODE.fig')
