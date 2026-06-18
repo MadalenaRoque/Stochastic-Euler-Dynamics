@@ -15,7 +15,7 @@ Tn = numel(t_range);
 
 
 
-J = 100; % number of Monte Carlo Samples 
+J = 100000; % number of Monte Carlo Samples 
 
 T_cell = cell(1, J); %stores the random timesteps generated 
 U_cell = cell(1,J); %stores the approximated trajectories 
