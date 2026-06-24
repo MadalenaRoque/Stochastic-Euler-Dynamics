@@ -13,9 +13,7 @@ u_plot = u(t_range); % store values of u evaluated at times defined by t_range
 h = 0.1;
 Tn = numel(t_range);
 
-
-
-J = 100000; % number of Monte Carlo Samples 
+J = 10000; % number of Monte Carlo Samples 
 
 T_cell = cell(1, J); %stores the random timesteps generated 
 U_cell = cell(1,J); %stores the approximated trajectories 
@@ -80,6 +78,34 @@ end
 %u_euler_int = interp1(0:h:T_end, u_euler, t_range, 'linear');
 
 
+u_all = U_int(:); %flattens matrix
+t_all = repmat(t_range , J, 1);
+t_all = t_all(:); %flattens matrix 
+
+%so now, entries of u_all correspond to entries in t_all
+
+u_all(u_all <=-5) = -5;
+
+u_edges = linspace(min(u_all), max(u_all),100);
+t_edges = linspace(min(t_all), max(t_all) ,100);
+
+N = histcounts2(u_all, t_all, u_edges, t_edges);
+
+%heatmap
+imagesc(t_edges, u_edges, log1p(N))
+axis xy
+xlabel('$t$','Interpreter','latex', 'Fontsize',17)
+ylabel('$u(t)$','Interpreter','latex', 'Fontsize',17)
+colorbar
+
+yt = yticks;
+yl = string(yt);
+
+yl(yt == -5) = "< -5";
+
+yticklabels(yl)
+
+set(gca,'Fontsize', 17)
 
 figure; 
 set(gca,'Fontsize', 17)
@@ -96,6 +122,5 @@ p2 = plot(t_range, u_plot, 'r-', 'LineWidth',2);
 hold off
 
 %legend([p1,p2,p3],{'Random timestep Euler trajectories','Exact solution','Euler approximation'},'Interpreter','latex','Location','northeast','FontSize',17);
-legend([p1,p2],{'Random timestep Euler trajectories','Exact solution'},'Interpreter','latex','Location','northeast','FontSize',17);
+legend([p1,p2],{'Random timestep Euler realisations','Exact solution'},'Interpreter','latex','Location','northeast','FontSize',17);
 
-saveas(gcf, 'Trajectories_logistic_ODE.fig')
