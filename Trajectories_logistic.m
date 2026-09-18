@@ -86,8 +86,8 @@ t_all = t_all(:); %flattens matrix
 
 u_all(u_all <=-5) = -5;
 
-u_edges = linspace(min(u_all), max(u_all),100);
-t_edges = linspace(min(t_all), max(t_all) ,100);
+u_edges = linspace(min(u_all), max(u_all),250);
+t_edges = linspace(min(t_all), max(t_all) ,250);
 
 N = histcounts2(u_all, t_all, u_edges, t_edges);
 

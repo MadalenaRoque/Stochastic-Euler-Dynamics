@@ -14,9 +14,13 @@ N_Ts = numel(h_val);
 
 J = 100000; % number of Monte Carlo Samples 
 
-U_all = zeros(J,N_Ts);
+U_err = zeros(J,N_Ts);
 
 for j = 1:J
+     if mod(j,1000) == 0
+        fprintf('Progress: %d / %d samples (%.1f%%)\n', ...
+            j, J, 100*j/J);
+    end
     for nt = 1:N_Ts
         h = h_val(nt);
          
@@ -39,27 +43,24 @@ for j = 1:J
             U(k+1) = U(k) - a*DT(k)*U(k);
 
         end
-        U_all(j,nt) = U(end)-u(T_end);
+        U_err(j,nt) = U(end)-u(T_end);
        
     end
 
 end
 
 %log plot U_all against h to show global convergence rate 
-set(gca,'FontSize',14)
-plot_rmse = sqrt(mean(U_all.^2));
-plot_sd = std(U_all);
+set(gca,'FontSize',17)
+plot_rmse = sqrt(mean(U_err.^2));
 figure;
-p1 = loglog (h_val, plot_rmse, 'k--');
+p1 = loglog (h_val, plot_rmse, 'ko-', 'LineWidth',1.5,'MarkerSize', 5, 'MarkerFaceColor', 'k');
 hold on
-p2 = loglog (h_val, plot_rmse + plot_sd, 'r--');
-loglog (h_val, max(plot_rmse - plot_sd,0), 'r--');
-p3 = loglog(h_val,h_val,'g--.','LineWidth',1.0);
+p2 = loglog(h_val,h_val,'k--.','LineWidth',1.0);
 hold off
 p = polyfit(log(h_val), log(plot_rmse), 1);
 slope_rmse = p(1);
 xlabel('h', 'FontSize',14 );
-legend([p1,p2,p3], {'$\widehat{\mathrm{E}}[\|V(t)-u(t)\|^2]^{1/2}$','$(\widehat{\mathrm{E}}\pm \widehat{SD})[\|V(t)-u(t)\|]$','$h$'},'Interpreter','latex','Location','southeast', 'FontSize',14) 
+legend([p1,p2], {'$\widehat{\mathrm{E}}[\|V(t)-u(t)\|^2]^{1/2}$','$h$'},'Interpreter','latex','Location','southeast', 'FontSize',17) 
 
 
 
