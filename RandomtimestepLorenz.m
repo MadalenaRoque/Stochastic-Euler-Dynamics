@@ -5,7 +5,7 @@ u0 =  [-10;-1;40];
 
 T_end = 15;
 
-h = 10.^(-6);
+h = 0.00001;
 
 %common time grid 
 t = 0:h:T_end;

@@ -13,4 +13,4 @@ xlabel('Re($\lambda h$)','Interpreter','latex','FontSize',14)
 ylabel('Im($\lambda h$)','Interpreter','latex','FontSize',14)
 
 set(gca,'FontSize',14)
-grid on
+grid off
