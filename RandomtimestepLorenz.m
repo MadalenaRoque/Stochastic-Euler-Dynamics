@@ -1,88 +1,89 @@
+%Strong convergence and Stability analysis of stochastic Euler dynamics 
+
+%Generate SED trajectories for the first component of Lorenz 
+%plot figure of statistics 
 %Lorenz system 
+
 f = @(u) [10*(u(2) - u(1));u(1)*(28 - u(3)) - u(2);u(1)*u(2) - 8/3*u(3)];
 u0 =  [-10;-1;40];
 
 
 T_end = 15;
 
-h = 0.00001;
+h_vals  = [1e-3, 1e-4,1e-5,1e-6];
+n_hvals = numel(h_vals);
 
-%common time grid 
-t = 0:h:T_end;
-n_t = length(t);
+
+%common time grid
+
 
 M = 20; %number of trajectories simulated 
 
-U = cell(1, M);
+U_interp_1= cell(n_hvals,1);
+U_mean = cell(n_hvals,1);
+U_5_quantile = cell(n_hvals,1);
+U_95_quantile = cell(n_hvals,1);
+
+for i = 1:n_hvals
+    h = h_vals(i);
+
+    t = 0:h:T_end;
+    n_t = length(t);
+
+    U_interp_1{i}= zeros(M,n_t);
+    U_mean{i} = zeros(1,n_t);
+    U_5_quantile{i} = zeros(1,n_t);
+    U_95_quantile{i} = zeros(1,n_t);
 
 
-U_interp= zeros(3,n_t,M);
+    for m = 1:M
+        fprintf('Simulating trajectory %d/%d...\n', m, M)
 
+        DT_new = exprnd(h,ceil(1.5*T_end/h),1);
+        T = [0;cumsum(DT_new)];
+    
+        idx = find(T >= T_end,1);
 
-Tcell = cell(1, M);
-
-
-for m = 1:M
-    fprintf('Simulating trajectory %d/%d...\n', m, M);
-   T = 0;
-   DT = [];
-        DT_new = exprnd(h,ceil(10*T_end/h),1);
-        i = 1; % counter
-        while T(end) < T_end
-            T = [T T(end)+DT_new(i)];
-            DT = [DT DT_new(i)];
-            i = i+1;
-        end
+        %retain timesteps up to end time
+        T = T(1:idx);
         T(end) = T_end;
-        DT(end) = T_end - T(end-1);
-        N_DT = size(DT,2); %number of random step sizes generated
+
+        DT = diff(T);
+        N_DT = numel(DT);
+
         u = zeros(3, N_DT + 1); % Initialize the state variable for the Lorenz system
 
         u(:,1) = u0; % Set the initial condition
-    for j = 2:N_DT+1
-       u(:,j) = u(:,j-1) + DT(j-1) * f(u(:,j-1)); % Update the state using the Lorenz equations
+        for j = 2:N_DT+1
+            u(:,j) = u(:,j-1) + DT(j-1) * f(u(:,j-1)); % Update the state using the Lorenz equations
+        end
+
+        U_interp_1{i}(m,:) = interp1(T, u(1,:), t, 'linear'); 
     end
+    U_mean{i} = mean(U_interp_1{i}, 1);
+    U_5_quantile{i} = quantile(U_interp_1{i}, 0.05, 1);
+    U_95_quantile{i} = quantile(U_interp_1{i}, 0.95, 1);
+end
 
-    U_interp(1,:,m) = interp1(T, u(1,:), t, 'linear'); 
-    U_interp(2,:,m) = interp1(T, u(2,:), t, 'linear'); 
-    U_interp(3,:,m) = interp1(T, u(3,:), t, 'linear'); 
+fig = figure;
+for k = 1:n_hvals
+    h = h_vals(k);
 
+    t = 0:h:T_end;
+    n_t = length(t);
+
+    subplot(n_hvals,1,k)
     
-
-    U{1, m} = u; %store each trajectory
-    Tcell{1, m} = T;
-end
-
-save('LorenzSED.mat','U', 'Tcell','U_interp','t','M')
-
-
-figure;
-for k=1:3
-    subplot(3,2,2*k-1)
+    plot(t, U_mean{k}, 'Linewidth',1,'Color', [0 0 0 0.3])
     hold on 
-    for m = 1:M
-        plot(Tcell{1,m}, U{1,m}(k,:), 'Linewidth',1,'Color', [0 0 0 0.3])
-    end
-    hold off
-set(gca,'FontSize',17)
-end
-
-for k=1:3
-    q25 = quantile(U_interp(k,:,:), 0.25, 3);
-    q75 = quantile(U_interp(k,:,:), 0.75, 3);
-    subplot(3,2,2*k)
-        plot(t,mean(U_interp(k,:,:),3),'r-', 'Linewidth', 1)  
-        hold on 
-        fill([t, fliplr(t)], ...
-         [q25, fliplr(q75)], ...
+    fill([t, fliplr(t)], ...
+         [U_5_quantile{k}, fliplr(U_95_quantile{k})], ...
         [0.9 0.3 0.3], ...
-        'EdgeColor', 'none','FaceAlpha',0.30);
-        hold off
-set(gca,'FontSize',17)
+        'EdgeColor', 'none','FaceAlpha',0.30)
+    hold off
 end
 
-for k = 1:3
-    linkaxes([subplot(3,2,2*k-1), subplot(3,2,2*k)], 'y')
-end
+save(fig,'RandomtimestepLorenz.fig')
+   
 
- 
+
